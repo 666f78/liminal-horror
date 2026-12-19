@@ -296,6 +296,35 @@
       <div class='inv-head'>
         <div class='section-title'>{{localize (concat 'LH.ui.inventory' item.system.state)}}</div>
         <div class='inv-meta'>
+          {{#if @root.canEditItems}}
+            <div class='inv-add' data-select-anchor>
+              <button
+                type='button'
+                class='inv-add-trigger'
+                popovertarget='{{rootId}}-inventory-add'
+                aria-haspopup='menu'
+                aria-expanded='false'
+                aria-controls='{{rootId}}-inventory-add'
+                aria-label='{{localize "LH.ui.addItem"}}'
+                title='{{localize "LH.ui.addItem"}}'
+              >
+                <i class='fas fa-plus' aria-hidden='true'></i>
+              </button>
+              <div
+                id='{{rootId}}-inventory-add'
+                class='lh lh-select-menu lh-add-item-menu'
+                popover='auto'
+                role='menu'
+                aria-label='{{localize "LH.ui.addItem"}}'
+              >
+                {{#each addItemOptions as |option|}}
+                  <button type='button' role='menuitem' data-value='{{option.type}}' tabindex='-1'>
+                    <i class='{{option.icon}}' aria-hidden='true'></i><span>{{option.label}}</span>
+                  </button>
+                {{/each}}
+              </div>
+            </div>
+          {{/if}}
           <div class='inv-sort' data-select-anchor title='{{localize "LH.ui.sort"}}'>
             {{#if showInventorySortDirection}}
               <button

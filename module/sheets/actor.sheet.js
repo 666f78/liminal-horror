@@ -28,6 +28,17 @@ const INVENTORY_MANUAL_ORDER_FLAG = 'manualInventoryOrder';
 const INVENTORY_SORT_DIRECTION_FLAG = 'inventorySortDirection';
 const INVENTORY_SORT_MODES = ['default', 'manual', 'name', 'type', 'slotSize', 'equipped'];
 const STATUS_ITEM_TYPES = new Set(['injury', 'consequence', 'condition']);
+const ADD_ITEM_OPTIONS = Object.freeze([
+  { type: 'weapon', icon: 'fas fa-crosshairs' },
+  { type: 'armor', icon: 'fas fa-shield-halved' },
+  { type: 'gear', icon: 'fas fa-briefcase' },
+  { type: 'spell', icon: 'fas fa-wand-magic-sparkles' },
+  { type: 'artifact', icon: 'fas fa-gem' },
+  { type: 'condition', icon: 'fas fa-triangle-exclamation' },
+  { type: 'injury', icon: 'fas fa-droplet' },
+  { type: 'consequence', icon: 'fas fa-brain' },
+]);
+const ADD_ITEM_TYPE_SET = new Set(ADD_ITEM_OPTIONS.map((option) => option.type));
 
 const getPlainTextDescription = (content = '') => {
   if (!content) return '';
@@ -305,6 +316,10 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
       },
       isManualInventorySort: inventorySort === 'manual',
       showInventorySortDirection: !['default', 'manual'].includes(inventorySort),
+      addItemOptions: ADD_ITEM_OPTIONS.map((option) => ({
+        ...option,
+        label: t(`TYPES.Item.${option.type}`),
+      })),
       inventorySort,
       inventorySortOptions,
       inventorySortLabel:
@@ -335,6 +350,7 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
   async _onRender(context, options) {
     await super._onRender(context, options);
     this._inventorySortMenuCleanup?.();
+    this._inventoryAddMenuCleanup?.();
     for (const actor of game.actors?.contents ?? []) recalcSlots(actor);
 
     if (!this.element.dataset.lhKeydownBound) {
@@ -355,12 +371,18 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
       this.element.querySelector('.inv-sort-select'),
       this._onInventorySort.bind(this)
     );
+    this._inventoryAddMenuCleanup = bindSelectMenu(
+      this.element,
+      this.element.querySelector('.inv-add-trigger'),
+      this._onCreateItem.bind(this)
+    );
     this.#activateItemUseContextListeners();
     this.#activateInventoryDragListeners();
   }
 
   _onClose(options) {
     this._inventorySortMenuCleanup?.();
+    this._inventoryAddMenuCleanup?.();
     super._onClose(options);
   }
 
@@ -510,6 +532,14 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
 
     content?.classList.toggle('is-collapsed', !nextExpanded);
     button?.setAttribute('aria-expanded', String(nextExpanded));
+  }
+
+  async _onCreateItem(type) {
+    if (!this.isEditable || !ADD_ITEM_TYPE_SET.has(type)) return;
+    const [created] = await this.actor.createEmbeddedDocuments('Item', [{ name: t(`TYPES.Item.${type}`), type }]);
+    if (!created) return;
+    await recalcSlots(this.actor);
+    renderSheet(created.sheet);
   }
 
   async _onInventorySort(mode) {

@@ -1887,6 +1887,77 @@ body.game .window-app.lh .deprived-checkbox > input[type='checkbox']:checked + .
   gap: var(--lh-space-6);
   margin-left: auto;
 }
+.lh .inv-add {
+  display: inline-flex;
+  align-items: center;
+}
+.lh .inv-add-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 0;
+  width: var(--lh-control-compact-h);
+  min-width: var(--lh-control-compact-h);
+  height: var(--lh-control-compact-h);
+  min-height: var(--lh-control-compact-h);
+  margin: 0;
+  padding: 0;
+  border: var(--lh-border-w) solid var(--lh-border);
+  border-radius: var(--lh-radius-sm);
+  background: var(--lh-bg-btn);
+  color: var(--lh-accent);
+  font-size: var(--lh-font-size-compact);
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+}
+.lh .inv-add-trigger:hover,
+.lh .inv-add-trigger[aria-expanded='true'] {
+  background: var(--lh-bg-hover);
+  border-color: var(--lh-border-strong);
+  box-shadow: none;
+}
+.lh .inv-add-trigger:focus-visible {
+  outline: var(--lh-border-w) solid var(--lh-accent);
+  outline-offset: var(--lh-space-1);
+  box-shadow: none;
+}
+.lh .inv-add-trigger:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.lh .inv-add-trigger > i {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--lh-space-10);
+  height: var(--lh-space-10);
+  margin: 0;
+  padding: 0;
+  font-size: 0;
+  line-height: 0;
+  pointer-events: none;
+}
+.lh .inv-add-trigger > i::before,
+.lh .inv-add-trigger > i::after {
+  content: '';
+  position: absolute;
+  border-radius: var(--lh-space-1);
+  background: currentColor;
+}
+.lh .inv-add-trigger > i::before {
+  top: var(--lh-space-4);
+  left: 0;
+  width: var(--lh-space-10);
+  height: var(--lh-space-2);
+}
+.lh .inv-add-trigger > i::after {
+  top: 0;
+  left: var(--lh-space-4);
+  width: var(--lh-space-2);
+  height: var(--lh-space-10);
+}
 .lh .inv-sort,
 .lh .inv-slots {
   display: inline-flex;
@@ -2025,6 +2096,16 @@ body.game .window-app.lh .deprived-checkbox > input[type='checkbox']:checked + .
 }
 .lh.lh-select-menu > button[aria-checked='false'] > i {
   visibility: hidden;
+}
+.lh.lh-select-menu.lh-add-item-menu > button {
+  justify-content: flex-start;
+  gap: var(--lh-space-8);
+}
+.lh.lh-select-menu.lh-add-item-menu > button > i {
+  width: var(--lh-icon-size-small);
+  flex: none;
+  text-align: center;
+  margin: 0;
 }
 .lh .inv-row {
   display: grid;

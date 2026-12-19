@@ -230,6 +230,7 @@
         "log": "Журнал"
       },
       "inventory": "Інвентар",
+      "addItem": "Додати предмет",
       "deleteItem": "Видалити предмет",
       "deleteItemConfirm": "Видалити {name}?",
       "slots": "слоти",

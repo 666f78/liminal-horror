@@ -230,6 +230,7 @@
         "log": "Registro"
       },
       "inventory": "Inventário",
+      "addItem": "Adicionar Item",
       "deleteItem": "Excluir Item",
       "deleteItemConfirm": "Excluir {name}?",
       "slots": "espaços",

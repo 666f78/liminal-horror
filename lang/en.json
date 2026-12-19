@@ -230,6 +230,7 @@
         "log": "Log"
       },
       "inventory": "Inventory",
+      "addItem": "Add Item",
       "deleteItem": "Delete Item",
       "deleteItemConfirm": "Delete {name}?",
       "slots": "slots",
