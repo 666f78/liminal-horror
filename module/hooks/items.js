@@ -35,7 +35,7 @@ export function registerItemsHook() {
       const img = ITEM_TYPE_ICONS[item.type];
       const updates = {};
       if (img && (!item.img || item.img === Item.DEFAULT_ICON)) updates.img = img;
-      if (!item.parent && item.system?.equipped) updates['system.equipped'] = false;
+      if (item.system?.equipped) updates['system.equipped'] = false;
       if (Object.keys(updates).length) item.updateSource(updates);
     });
     Hooks.on('createItem', handleCreateItem);

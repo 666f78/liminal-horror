@@ -536,7 +536,15 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
 
         this._draggedInventoryItemId = item.id;
         event.currentTarget.classList.add('is-dragging');
-        const dragData = item.toDragData();
+        const itemData = item.toObject();
+        delete itemData._id;
+        if (itemData.system?.equipped) itemData.system.equipped = false;
+        const dragData = {
+          type: 'Item',
+          data: itemData,
+          lhSourceActorUuid: this.actor.uuid,
+          lhSourceItemId: item.id,
+        };
         event.dataTransfer?.setData('text/plain', JSON.stringify(dragData));
         if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copyMove';
       });
@@ -613,15 +621,22 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
 
   async _onDropItem(event, item) {
     if (!this.actor.isOwner) return null;
-    if (this.actor.uuid === item.parent?.uuid) {
-      return super._onDropItem(event, item);
+
+    const dragData = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
+    if (this.actor.uuid === item.parent?.uuid || dragData?.lhSourceActorUuid === this.actor.uuid) {
+      const sourceItem =
+        item.parent?.uuid === this.actor.uuid
+          ? item
+          : this.actor.items.get(dragData?.lhSourceItemId ?? this._draggedInventoryItemId);
+      if (!sourceItem) return null;
+      return this._onSortItem(event, sourceItem);
     }
 
-    const itemData = item.toObject();
+    const itemData = item.pack ? game.items.fromCompendium(item, { keepId: false }) : item.toObject();
+    delete itemData._id;
     if (itemData.system?.equipped) itemData.system.equipped = false;
 
-    const keepId = !this.actor.items.has(item.id);
-    const created = await Item.implementation.create(itemData, { parent: this.actor, keepId });
+    const created = await Item.implementation.create(itemData, { parent: this.actor, keepId: false });
     if (created) {
       await recalcSlots(this.actor);
       await recalcArmor(this.actor);
