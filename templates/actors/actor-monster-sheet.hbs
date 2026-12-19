@@ -369,11 +369,9 @@
           >
             <div class='inv-carry'>
               {{#if @root.isManualInventorySort}}
-                <span
-                  class='inv-drag-handle'
-                  data-item-id='{{item._id}}'
-                  title='{{localize "LH.ui.dragToReorder"}}'
-                ><i class='fas fa-grip-lines-vertical'></i></span>
+                <span class='inv-drag-handle' data-item-id='{{item._id}}' title='{{localize "LH.ui.dragToReorder"}}'><i
+                    class='fas fa-grip-lines-vertical'
+                  ></i></span>
               {{/if}}
               <img
                 class='inv-image'
