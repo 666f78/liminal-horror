@@ -33,7 +33,10 @@ export function registerItemsHook() {
   withGroup('itemsHook', () => {
     Hooks.on('preCreateItem', (item) => {
       const img = ITEM_TYPE_ICONS[item.type];
-      if (img && (!item.img || item.img === Item.DEFAULT_ICON)) item.updateSource({ img });
+      const updates = {};
+      if (img && (!item.img || item.img === Item.DEFAULT_ICON)) updates.img = img;
+      if (!item.parent && item.system?.equipped) updates['system.equipped'] = false;
+      if (Object.keys(updates).length) item.updateSource(updates);
     });
     Hooks.on('createItem', handleCreateItem);
   });

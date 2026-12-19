@@ -528,31 +528,35 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
   }
 
   #activateInventoryDragListeners() {
-    this.element.querySelectorAll('.inv-drag-handle[draggable="true"]').forEach((handle) => {
-      handle.addEventListener('dragstart', (event) => {
+    this.element.querySelectorAll('.inv-row[draggable="true"]').forEach((row) => {
+      row.addEventListener('dragstart', (event) => {
         const itemId = getItemId(event.currentTarget);
-        if (!itemId) return;
-        this._draggedInventoryItemId = itemId;
-        event.currentTarget.closest('.inv-row')?.classList.add('is-dragging');
-        event.dataTransfer?.setData('text/plain', itemId);
-        if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+        const item = itemId ? this.actor.items.get(itemId) : null;
+        if (!item) return;
+
+        this._draggedInventoryItemId = item.id;
+        event.currentTarget.classList.add('is-dragging');
+        const dragData = item.toDragData();
+        event.dataTransfer?.setData('text/plain', JSON.stringify(dragData));
+        if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copyMove';
       });
 
-      handle.addEventListener('dragend', (event) => {
+      row.addEventListener('dragend', (event) => {
         this._draggedInventoryItemId = null;
-        event.currentTarget.closest('.inv-row')?.classList.remove('is-dragging');
-        this.element.querySelectorAll('.inv-row.drop-before, .inv-row.drop-after').forEach((row) => {
-          row.classList.remove('drop-before', 'drop-after');
+        event.currentTarget.classList.remove('is-dragging');
+        this.element.querySelectorAll('.inv-row.drop-before, .inv-row.drop-after').forEach((targetRow) => {
+          targetRow.classList.remove('drop-before', 'drop-after');
         });
       });
     });
 
     this.element.querySelectorAll('.inv-row[data-sortable="true"]').forEach((row) => {
       row.addEventListener('dragover', (event) => {
-        if (!this._draggedInventoryItemId) return;
+        const sourceId = this._draggedInventoryItemId;
+        if (!sourceId || !this.actor.items.has(sourceId)) return;
 
         const targetId = getItemId(event.currentTarget);
-        if (!targetId || targetId === this._draggedInventoryItemId) return;
+        if (!targetId || targetId === sourceId) return;
 
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
@@ -560,8 +564,8 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
         const rect = event.currentTarget.getBoundingClientRect();
         const insertAfter = event.clientY > rect.top + rect.height / 2;
 
-        this.element.querySelectorAll('.inv-row.drop-before, .inv-row.drop-after').forEach((row) => {
-          row.classList.remove('drop-before', 'drop-after');
+        this.element.querySelectorAll('.inv-row.drop-before, .inv-row.drop-after').forEach((targetRow) => {
+          targetRow.classList.remove('drop-before', 'drop-after');
         });
         event.currentTarget.classList.add(insertAfter ? 'drop-after' : 'drop-before');
       });
@@ -571,15 +575,10 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
       });
 
       row.addEventListener('drop', async (event) => {
-        const sourceId = this._draggedInventoryItemId ?? event.dataTransfer?.getData('text/plain');
+        const sourceId = this._draggedInventoryItemId;
         const targetId = getItemId(event.currentTarget);
-        if (!sourceId || !targetId || sourceId === targetId) return;
+        if (!sourceId || !targetId || sourceId === targetId || !this.actor.items.has(sourceId)) return;
 
-        event.preventDefault();
-        event.stopPropagation();
-
-        const rect = event.currentTarget.getBoundingClientRect();
-        const insertAfter = event.clientY > rect.top + rect.height / 2;
         const currentOrder = normalizeManualInventoryOrder(
           this.actor.items.contents,
           this.actor.getFlag('liminal-horror', INVENTORY_MANUAL_ORDER_FLAG) ?? []
@@ -588,12 +587,18 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
         const targetIndex = currentOrder.indexOf(targetId);
         if (sourceIndex === -1 || targetIndex === -1) return;
 
+        event.preventDefault();
+        event.stopPropagation();
+
+        const rect = event.currentTarget.getBoundingClientRect();
+        const insertAfter = event.clientY > rect.top + rect.height / 2;
+
         currentOrder.splice(sourceIndex, 1);
         const insertionIndex = targetIndex + (insertAfter ? 1 : 0) - (sourceIndex < targetIndex ? 1 : 0);
         currentOrder.splice(Math.max(0, insertionIndex), 0, sourceId);
 
-        this.element.querySelectorAll('.inv-row.drop-before, .inv-row.drop-after').forEach((row) => {
-          row.classList.remove('drop-before', 'drop-after');
+        this.element.querySelectorAll('.inv-row.drop-before, .inv-row.drop-after').forEach((targetRow) => {
+          targetRow.classList.remove('drop-before', 'drop-after');
         });
         await this.actor.setFlag('liminal-horror', INVENTORY_MANUAL_ORDER_FLAG, currentOrder);
         await this.render();
@@ -602,8 +607,26 @@ export class LHActorSheet extends foundry.applications.api.HandlebarsApplication
   }
 
   async _onDragStart(event) {
-    if (event.currentTarget.matches?.('.inv-drag-handle')) return;
+    if (event.currentTarget.matches?.('.inv-row')) return;
     return super._onDragStart(event);
+  }
+
+  async _onDropItem(event, item) {
+    if (!this.actor.isOwner) return null;
+    if (this.actor.uuid === item.parent?.uuid) {
+      return super._onDropItem(event, item);
+    }
+
+    const itemData = item.toObject();
+    if (itemData.system?.equipped) itemData.system.equipped = false;
+
+    const keepId = !this.actor.items.has(item.id);
+    const created = await Item.implementation.create(itemData, { parent: this.actor, keepId });
+    if (created) {
+      await recalcSlots(this.actor);
+      await recalcArmor(this.actor);
+    }
+    return created ?? null;
   }
 
   async _onSortItem(event, item) {

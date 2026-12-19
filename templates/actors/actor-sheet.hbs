@@ -398,6 +398,7 @@
         <div>
           <div
             class='inv-row'
+            draggable='{{@root.canEditItems}}'
             data-equipped='{{and
               (or (eq item.type "armor") (eq item.type "weapon") (eq item.type "spell"))
               item.system.equipped
@@ -411,7 +412,6 @@
                 <span
                   class='inv-drag-handle'
                   data-item-id='{{item._id}}'
-                  draggable='true'
                   title='{{localize "LH.ui.dragToReorder"}}'
                 ><i class='fas fa-grip-lines-vertical'></i></span>
               {{/if}}
@@ -472,6 +472,7 @@
                     aria-disabled='{{item.attackDisabled}}'
                     data-action='{{ifThen item.attackDisabled "" "useItem"}}'
                     data-item-id='{{item._id}}'
+                    draggable='false'
                     title='{{item.attackTitle}}'
                   >
                     <span class='die-text'>{{item.system.damageDie}}</span>
@@ -482,7 +483,9 @@
 
                 <!-- GEAR -->
                 {{#if (and (eq item.type 'gear') (gt item.system.usesMax 0))}}
-                  <a data-action='useItem' data-item-id='{{item._id}}'><i class='fas fa-bolt fa-xs'></i></a>
+                  <a data-action='useItem' data-item-id='{{item._id}}' draggable='false'><i
+                      class='fas fa-bolt fa-xs'
+                    ></i></a>
                   <span class='die-text'>{{item.system.usesCurrent}} / {{item.system.usesMax}}</span>
                 {{/if}}
 
@@ -512,6 +515,7 @@
                   tabindex='0'
                   aria-pressed='{{item.mainHandEquipped}}'
                   aria-label='{{localize "LH.equipment.mainHand"}}'
+                  draggable='false'
                   title='{{localize (ifThen item.system.twoHanded "LH.equipment.bothHands" "LH.equipment.mainHand")}}'
                 ><i class='fas fa-hand-fist' aria-hidden='true'></i></a>
                 <a
@@ -523,6 +527,7 @@
                   tabindex='0'
                   aria-pressed='{{item.offHandEquipped}}'
                   aria-label='{{localize "LH.equipment.offHand"}}'
+                  draggable='false'
                   title='{{localize (ifThen item.system.twoHanded "LH.equipment.bothHands" "LH.equipment.offHand")}}'
                 ><i class='fas fa-hand' aria-hidden='true'></i></a>
               {{else if (or (eq item.type 'armor') (eq item.type 'spell'))}}
@@ -534,6 +539,7 @@
                   tabindex='0'
                   aria-pressed='{{item.system.equipped}}'
                   aria-label='{{localize "LH.core.equipped"}}'
+                  draggable='false'
                   title='{{localize "LH.core.equipped"}}'
                 ><i
                     class='fas {{ifThen (eq item.type "spell") "fa-wand-magic-sparkles" "fa-hand"}}'
@@ -549,6 +555,7 @@
                   role='button'
                   tabindex='0'
                   data-item-id='{{item._id}}'
+                  draggable='false'
                   title='{{localize "LH.core.edit"}}'
                 ><i class='fas fa-edit'></i></a>
               {{/if}}
@@ -568,6 +575,7 @@
                   role='button'
                   tabindex='0'
                   data-item-id='{{item._id}}'
+                  draggable='false'
                   title='{{localize "LH.core.delete"}}'
                 ><i class='fas fa-trash'></i></a>
               {{/if}}
